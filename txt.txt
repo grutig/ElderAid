@@ -1,0 +1,21 @@
+override fun onCreate() {
+    super.onCreate()
+
+    NotificationHelper.createChannel(this)
+    startForeground(1, NotificationHelper.buildForeground(this))
+
+    // Richiesta permesso notifiche (Android 13+)
+    if (Build.VERSION.SDK_INT >= 33) {
+        val intent = Intent(this, PermissionActivity::class.java)
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        startActivity(intent)
+    }
+
+    // 🔥 Controllo permessi BLE
+    if (!BlePermissions.hasBlePermissions(this)) {
+        // Non posso fare nulla finché l’utente non concede i permessi
+        return
+    }
+
+    scanForDevice()
+}
